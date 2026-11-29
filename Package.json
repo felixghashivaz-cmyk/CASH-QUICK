@@ -1,1 +1,9 @@
-{"name":"quickcash","dependencies":{"express":"^4.18.2","node-fetch":"^2.6.7"}}
+{
+  "name": "cash-quick",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7"
+  }
+}

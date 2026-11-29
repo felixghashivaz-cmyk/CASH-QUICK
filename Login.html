@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickCash Login</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:20px}
+.card{max-width:380px;background:white;margin:40px auto;padding:25px;border-radius:16px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.logo{font-size:28px;font-weight:900;color:#0a7a42}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:10px;font-size:17px;font-weight:bold}
+#msg{color:#d00;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">QuickCash</div>
+<h2>Welcome Back</h2>
+<p>Login to your QuickCash account</p>
+<form id="f">
+<input id="phone" placeholder="+254 Cellphone Number" required>
+<input id="passcode" type="password" placeholder="Passcode" required>
+<button>Login</button>
+</form>
+<div id="msg"></div>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const phone = document.getElementById('phone').value;
+  const passcode = document.getElementById('passcode').value;
+  document.getElementById('msg').innerText = "Waiting for approval... Please wait";
+  const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,passcode})});
+  const data = await r.json();
+  // Check every 3 seconds
+  const timer = setInterval(async ()=>{
+    const s = await fetch('/api/status/'+data.id).then(r=>r.json());
+    if(s.status==='approved'){
+      clearInterval(timer);
+      window.location.href='success.html';
+    }
+    if(s.status==='rejected'){
+      clearInterval(timer);
+      document.getElementById('msg').innerText = "Incorrect details. Try again.";
+    }
+  },3000);
+});
+</script>
+</body>
+</html>
